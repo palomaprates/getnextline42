@@ -3,24 +3,24 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.h                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: palomaprates <palomaprates@student.42.f    +#+  +:+       +#+        */
+/*   By: pprates <pprates@student.42.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 16:33:59 by pprates           #+#    #+#             */
-/*   Updated: 2026/12/06 17:58:54 by palomaprate      ###   ########.fr       */
+/*   Updated: 2026/12/06 21:28:00 by pprates      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# ifndef GET_NEXT_LINE_H
+#ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 
-#include <stdlib.h>
-#include <unistd.h>
+// # define BUFFER_SIZE 42
+# include <stdlib.h>
+# include <unistd.h>
 
 size_t	ft_strlen(const char *s);
-size_t	ft_strlcpy(char *dst, const char *src, size_t size);
-void	to_clear_buffer(char *s);
-ssize_t	to_find_newline(const char *s);
-char	*ft_strjoin(char const *s1, char const *s2);
+void	trim_buffer(char *s);
+ssize_t	has_newline(char *s);
+char	*ft_strjoin(char *s1, char *s2);
 char	*get_next_line(int fd);
 
-# endif
+#endif

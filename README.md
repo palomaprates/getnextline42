@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by pprates.*
+_This project has been created as part of the 42 curriculum by pprates._
 
 # get_next_line
 
@@ -11,6 +11,7 @@ The main goal is to understand file descriptors, the `read()` system call, stati
 Unlike traditional reading operations, `get_next_line()` returns only one line per function call, preserving the remaining content for subsequent calls.
 
 The function must:
+
 - Read from a file descriptor.
 - Return one line at a time, including the newline character (`\n`) when present.
 - Handle lines of different lengths.
@@ -27,10 +28,10 @@ char *get_next_line(int fd);
 
 ### Return Values
 
-| Return | Description |
-|---|---|
+| Return   | Description                                                             |
+| -------- | ----------------------------------------------------------------------- |
 | A string | The next line read from the file descriptor, including `\n` if present. |
-| `NULL` | End of file with no remaining content, or an error. |
+| `NULL`   | End of file with no remaining content, or an error.                     |
 
 ## Instructions
 
@@ -42,21 +43,30 @@ char *get_next_line(int fd);
 
 ### Compilation
 
-Compile the project using:
+Create the test `main.c` shown below, then compile it with the project sources:
 
 ```bash
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 \
+cc -Wall -Wextra -Werror \
 get_next_line.c get_next_line_utils.c main.c -o get_next_line
 ```
 
 `BUFFER_SIZE` determines the maximum number of bytes read in each call to `read()`.
 
+The current header defines it directly as `42`:
+
+```c
+#define BUFFER_SIZE 42
+```
+
+To try another value with the current code, edit this definition in `get_next_line.h`.
+
 For example:
+
 - `BUFFER_SIZE=1`: reads one byte at a time.
 - `BUFFER_SIZE=42`: reads up to 42 bytes at a time.
 - `BUFFER_SIZE=1024`: reads up to 1024 bytes at a time.
 
-The value can be changed during compilation without modifying the source code.
+Defining `BUFFER_SIZE` with `-D` while the header defines it unconditionally can cause a macro redefinition diagnostic. To support compiler overrides, the header definition would first need an `#ifndef BUFFER_SIZE` guard.
 
 ### Execution
 
@@ -66,7 +76,7 @@ Run the compiled program:
 ./get_next_line
 ```
 
-A simple `main.c` can be used to test the function:
+Create an `example.txt` file to read and use this test `main.c`:
 
 ```c
 #include "get_next_line.h"
@@ -122,6 +132,7 @@ read_bytes = read(fd, buffer, BUFFER_SIZE);
 ```
 
 It returns:
+
 - A positive value: the number of bytes successfully read.
 - `0`: end of file (EOF).
 - `-1`: an error occurred.
@@ -138,7 +149,7 @@ This allows the buffer to be treated as a string.
 
 The implementation uses a dynamically allocated string called `line` to accumulate the content retrieved from the buffer.
 
-Each new chunk is concatenated with the previously accumulated content using `ft_strjoin()`.
+Each new chunk is appended to the previously accumulated content using `ft_strjoin()`. This helper copies the new chunk only up to and including its first `\n`, or to its end if no newline is present. After a successful allocation and copy, it frees the previous accumulated string.
 
 This is necessary because a complete line may be larger than `BUFFER_SIZE`.
 
@@ -148,8 +159,8 @@ For example, with `BUFFER_SIZE=5`:
 File content: Hello World\n
 
 First read:   Hello
-Second read:  Worl
-Third read:   d\n
+Second read:   Worl
+Third read:  d\n
 ```
 
 The accumulated string eventually becomes:
@@ -160,7 +171,7 @@ Hello World\n
 
 ### 4. Finding the Newline
 
-After each read operation, `to_find_newline()` searches the accumulated line for a newline character.
+The loop condition `while (!has_newline(line))` checks the accumulated line before reading another chunk. `has_newline()` returns `1` when a newline is present and `0` otherwise, including when `line` is `NULL`.
 
 If a newline is found, the function has enough content to return a complete line.
 
@@ -168,7 +179,7 @@ If no newline is found, the function continues reading and accumulating content.
 
 ### 5. Preserving Remaining Content
 
-When a newline is found, `to_clear_buffer()` updates the static buffer.
+When a newline is found, `trim_buffer()` updates the static buffer.
 
 It removes the content up to and including the first newline character, shifting the remaining characters to the beginning of the buffer.
 
@@ -207,15 +218,15 @@ The static buffer stores unread content between function calls, while the dynami
 
 The algorithm follows these steps:
 
-1. **Validate the input:** Check whether the file descriptor and `BUFFER_SIZE` are valid.
+1. **Validate the input:** Return `NULL` if `fd < 0` or `BUFFER_SIZE <= 0`. Other descriptor errors are detected when `read()` is called.
 2. **Check the static buffer:** If unread content exists, append it to the line being constructed.
-3. **Search for a newline:** Use `to_find_newline()` to check whether a complete line is available.
+3. **Search for a newline:** Use `has_newline()` to check whether a complete line is available.
 4. **Read more content:** If no newline is found, call `read()` to retrieve another chunk.
-5. **Append the content:** Use `ft_strjoin()` to concatenate the new chunk with the accumulated line.
+5. **Append the content:** Use `ft_strjoin()` to append the new chunk up to and including its first newline, freeing the previous line after a successful allocation.
 6. **Repeat:** Continue reading until a newline is found or EOF is reached.
-7. **Extract the line:** Return the accumulated content when a complete line is available.
-8. **Update the buffer:** Use `to_clear_buffer()` to preserve any unread content for the next call.
-9. **Handle EOF:** Return the remaining content if it exists; otherwise, return `NULL`.
+7. **Update the buffer:** Use `trim_buffer()` to preserve the content after the first newline, or clear the buffer if there is no newline.
+8. **Return the line:** Return the accumulated string, including a final line without a newline. At EOF with no accumulated content, return `NULL`.
+9. **Handle read errors:** Clear the buffer, free the accumulated line, and return `NULL` if `read()` returns `-1`.
 
 ### Why This Algorithm?
 
@@ -255,52 +266,45 @@ size_t ft_strlen(const char *s);
 
 Calculates and returns the length of a string, excluding the null terminator (`\0`).
 
-It iterates through the string until it reaches the null terminator.
+It iterates through the string until it reaches the null terminator. If `s` is `NULL`, it returns `0`.
 
 Used to determine string lengths before allocating memory or copying content.
 
-#### `ft_strlcpy(char *dst, const char *src, size_t size)`
+#### `ft_strjoin(char *s1, char *s2)`
 
 ```c
-size_t ft_strlcpy(char *dst, const char *src, size_t size);
+char *ft_strjoin(char *s1, char *s2);
 ```
 
-Copies a string from `src` to `dst`, ensuring that the destination is null-terminated when `size` is greater than zero.
+Builds a new accumulated line from `s1` and a chunk in `s2`.
 
-It copies at most `size - 1` characters and returns the total length of the source string.
+- Allocates `ft_strlen(s1) + ft_strlen(s2) + 1` bytes.
+- Copies all of `s1`, which may be `NULL` when starting a line.
+- Copies `s2` up to and including its first `\n`, or to its end.
+- Adds the null terminator and frees `s1` after a successful copy.
+- Returns the new string, or `NULL` if allocation fails.
 
-Used by `ft_strjoin()` to copy the contents of both strings into the newly allocated destination.
+`s2` must be a valid null-terminated string. The function does not modify or free it, so any content after its first newline remains in the static buffer for `trim_buffer()` to preserve.
 
-#### `ft_strjoin(char const *s1, char const *s2)`
+On allocation failure, `s1` is not freed. The caller currently overwrites its pointer without checking this failure; see the limitations below.
+
+#### `has_newline(char *s)`
 
 ```c
-char *ft_strjoin(char const *s1, char const *s2);
+ssize_t has_newline(char *s);
 ```
 
-Concatenates two strings into a newly allocated string.
+Checks whether a string contains a newline (`\n`). Despite the `ssize_t` return type, its result is a flag:
 
-It calculates the length of both strings, checks for potential size overflow, allocates enough memory for the combined content and null terminator, and copies both strings into the new allocation.
+- `1` if a newline is found.
+- `0` if no newline is found or `s` is `NULL`.
 
-Returns the resulting string or `NULL` if an argument is invalid or memory allocation fails.
+Used by `get_next_line()` to decide whether to continue reading.
 
-Used to accumulate the content retrieved by successive `read()` calls.
-
-#### `to_find_newline(const char *s)`
-
-```c
-ssize_t to_find_newline(const char *s);
-```
-
-Searches a string for the first occurrence of the newline character (`\n`).
-
-Returns the index of the newline character if found, or `-1` if no newline exists.
-
-Used to determine when enough content has been read to return a complete line.
-
-#### `to_clear_buffer(char *s)`
+#### `trim_buffer(char *s)`
 
 ```c
-void to_clear_buffer(char *s);
+void trim_buffer(char *s);
 ```
 
 Updates the buffer after a line has been extracted.
@@ -313,14 +317,11 @@ This ensures that unread content is preserved for the next function call.
 
 Memory management is an important aspect of this project because it relies on dynamic allocation.
 
-The implementation must ensure that:
+The static buffer has static storage duration and does not need to be freed. The accumulated line is dynamically allocated.
 
-- Every successful allocation is eventually released when it is no longer needed.
-- Temporary strings are freed after their contents have been transferred.
-- Previously allocated strings are freed when replaced by newly allocated strings.
-- The returned line remains valid until the caller frees it.
-- Memory is properly released when an error occurs.
-- No memory leaks or invalid memory accesses occur.
+After a successful join, `ft_strjoin()` frees the old accumulated line. When `read()` fails, `get_next_line()` frees the current line and clears the static buffer.
+
+Allocation failures are not fully handled by the current implementation: if `ft_strjoin()` fails, assigning its result directly to `line` can lose the previous allocation and accumulated content.
 
 The caller is responsible for freeing the string returned by `get_next_line()`.
 
@@ -337,21 +338,21 @@ if (line)
 }
 ```
 
-## Edge Cases
+## Expected Behavior
 
-The implementation should handle the following situations:
+The following cases describe the intended behavior; this table is not a test report:
 
-| Case | Expected behavior |
-|---|---|
-| Empty file | Return `NULL`. |
-| File containing one line | Return the line, then `NULL`. |
-| Line ending with `\n` | Include `\n` in the returned string. |
-| Last line without `\n` | Return the remaining content. |
-| Multiple consecutive newlines | Return each newline as an individual line. |
-| Very long line | Continue reading until a newline or EOF is reached. |
-| `BUFFER_SIZE=1` | Read one byte at a time. |
-| Invalid file descriptor | Return `NULL`. |
-| `read()` error | Return `NULL` and release allocated memory. |
+| Case                           | Expected behavior                                         |
+| ------------------------------ | --------------------------------------------------------- |
+| Empty file                     | Return `NULL`.                                            |
+| File containing one line       | Return the line, then `NULL`.                             |
+| Line ending with `\n`          | Include `\n` in the returned string.                      |
+| Last line without `\n`         | Return the remaining content.                             |
+| Multiple consecutive newlines  | Return each newline as an individual line.                |
+| Very long line                 | Continue reading until a newline or EOF is reached.       |
+| `BUFFER_SIZE=1`                | Read one byte at a time.                                  |
+| Invalid file descriptor        | Return `NULL`.                                            |
+| `read()` error                 | Return `NULL` and release allocated memory.               |
 | Different `BUFFER_SIZE` values | Maintain the expected behavior regardless of buffer size. |
 
 ## Resources

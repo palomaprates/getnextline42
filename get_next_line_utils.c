@@ -6,7 +6,7 @@
 /*   By: pprates <pprates@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 14:15:22 by pprates           #+#    #+#             */
-/*   Updated: 2026/12/04 14:53:57 by pprates          ###   ########.fr       */
+/*   Updated: 2026/12/06 21:23:46 by pprates          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,33 +17,60 @@ size_t	ft_strlen(const char *s)
 	size_t	i;
 
 	i = 0;
-	while (s[i])
+	while (s && s[i])
 		i++;
 	return (i);
 }
 
-size_t	ft_strlcpy(char *dst, const char *src, size_t size)
+char	*ft_strjoin(char *s1, char *s2)
 {
+	char	*new;
+	size_t	totalsize;
 	size_t	i;
-	size_t	len_src;
+	size_t	j;
 
 	i = 0;
-	len_src = ft_strlen(src);
-	if (size == 0)
-		return (len_src);
-	while (i < size - 1 && src[i])
+	totalsize = ft_strlen(s1) + ft_strlen(s2);
+	new = malloc(sizeof(char) * (totalsize + 1));
+	if (!new)
+		return (NULL);
+	while (s1 && s1[i])
 	{
-		dst[i] = src[i];
+		new[i] = s1[i];
 		i++;
 	}
-	dst[i] = '\0';
-	return (len_src);
+	j = 0;
+	while (s2[j])
+	{
+		new[i] = s2[j];
+		if (++i && s2[j++] == '\n')
+			break ;
+	}
+	new[i] = '\0';
+	free(s1);
+	return (new);
 }
 
-void	to_clear_buffer(char *s)
+ssize_t	has_newline(char *s)
 {
 	ssize_t	i;
-	ssize_t	j;
+
+	i = 0;
+	if (!s)
+		return (0);
+	while (s[i])
+	{
+		if (s[i] == '\n')
+			return (1);
+		i++;
+	}
+	return (0);
+}
+
+void	trim_buffer(char *s)
+{
+	size_t	i;
+	size_t	j;
 
 	i = 0;
 	j = 0;
@@ -52,44 +79,6 @@ void	to_clear_buffer(char *s)
 	if (s[i] == '\n')
 		i++;
 	while (s[i])
-	{
-		s[j] = s[i];
-		i++;
-		j++;
-	}
+		s[j++] = s[i++];
 	s[j] = '\0';
-}
-
-ssize_t	to_find_newline(const char *s)
-{
-	ssize_t	i;
-
-	i = 0;
-	while (s[i])
-	{
-		if ((unsigned char)s[i] == '\n')
-			return (i);
-		i++;
-	}
-	return (-1);
-}
-
-char	*ft_strjoin(char const *s1, char const *s2)
-{
-	char	*str;
-	size_t	len1;
-	size_t	len2;
-
-	if (!s1 || !s2)
-		return (NULL);
-	len1 = ft_strlen(s1);
-	len2 = ft_strlen(s2);
-	if (len2 == __SIZE_MAX__ || len1 > __SIZE_MAX__ - len2 - 1)
-		return (NULL);
-	str = malloc(len1 + len2 + 1);
-	if (!str)
-		return (NULL);
-	ft_strlcpy(str, s1, len1 + 1);
-	ft_strlcpy(&str[ft_strlen(s1)], s2, len2 + 1);
-	return (str);
 }

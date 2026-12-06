@@ -6,7 +6,7 @@
 /*   By: pprates <pprates@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:19:29 by pprates           #+#    #+#             */
-/*   Updated: 2026/12/04 15:13:11 by pprates          ###   ########.fr       */
+/*   Updated: 2026/12/06 21:23:46 by pprates          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,28 +15,40 @@
 char	*get_next_line(int fd)
 {
 	static char	buffer[BUFFER_SIZE + 1];
-	int			read_bytes;
+	ssize_t		read_bytes;
 	char		*line;
 
-	line = NULL;
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
+	line = NULL;
 	if (*buffer)
-	{
 		line = ft_strjoin(line, buffer);
-		if (to_find_newline(line) != -1)
-			return (to_clear_buffer(buffer), line);
-	}
-	read_bytes = read(fd, buffer, BUFFER_SIZE);
-	while (read_bytes > 0)
+	while (!has_newline(line))
 	{
-		buffer[read_bytes] = 0;
-		line = ft_strjoin(line, buffer);
-		if (to_find_newline(line) != -1)
-			return (to_clear_buffer(buffer), line);
 		read_bytes = read(fd, buffer, BUFFER_SIZE);
+		if (read_bytes == -1)
+		{
+			buffer[0] = '\0';
+			free(line);
+			return (NULL);
+		}
+		buffer[read_bytes] = '\0';
+		if (read_bytes == 0)
+			break ;
+		line = ft_strjoin(line, buffer);
 	}
-	if (*buffer)
-		return (to_clear_buffer(buffer), line);
-	return (NULL);
+	trim_buffer(buffer);
+	return (line);
 }
+
+// #include <fcntl.h>
+// #include <stdio.h>
+// int	main()
+// {
+// 	int fd = open("test.txt", O_RDONLY);
+// 	if (fd < 0)
+// 		return (1);
+// 		char *res = get_next_line(fd);
+// 		printf("%s\n", res);
+// 		free(res);
+// }
