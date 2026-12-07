@@ -6,7 +6,7 @@
 /*   By: pprates <pprates@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 14:15:22 by pprates           #+#    #+#             */
-/*   Updated: 2026/12/06 21:23:46 by pprates          ###   ########.fr       */
+/*   Updated: 2026/12/07 16:57:14 by pprates          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,10 @@ char	*ft_strjoin(char *s1, char *s2)
 	totalsize = ft_strlen(s1) + ft_strlen(s2);
 	new = malloc(sizeof(char) * (totalsize + 1));
 	if (!new)
+	{
+		free(s1);
 		return (NULL);
+	}
 	while (s1 && s1[i])
 	{
 		new[i] = s1[i];
