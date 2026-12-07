@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_bonus.h                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: palomaprates <palomaprates@student.42.f    +#+  +:+       +#+        */
+/*   By: pprates <pprates@student.42.fr>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 21:30:57 by pprates           #+#    #+#             */
-/*   Updated: 2026/12/06 21:43:10 by palomaprate      ###   ########.fr       */
+/*   Updated: 2026/12/06 21:43:10 by pprates      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,9 @@
 # define GET_NEXT_LINE_BONUS_H
 
 # ifndef BUFFER_SIZE
-// #  define BUFFER_SIZE 42
+#  define BUFFER_SIZE 42
 # endif
-# define FD_MAX 10240
+# include <stdio.h>
 # include <stdlib.h>
 # include <unistd.h>
 

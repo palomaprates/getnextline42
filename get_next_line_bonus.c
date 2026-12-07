@@ -14,11 +14,11 @@
 
 char	*get_next_line(int fd)
 {
-	static char	buffer[FD_MAX][BUFFER_SIZE + 1];
+	static char	buffer[FOPEN_MAX][BUFFER_SIZE + 1];
 	ssize_t		read_bytes;
 	char		*line;
 
-	if (fd < 0 || fd >= FD_MAX || BUFFER_SIZE <= 0)
+	if (fd < 0 || fd >= FOPEN_MAX || BUFFER_SIZE <= 0)
 		return (NULL);
 	line = NULL;
 	if (*buffer[fd])

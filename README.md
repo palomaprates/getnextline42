@@ -338,7 +338,7 @@ if (line)
 }
 ```
 
-## Expected Behavior
+### Expected Behavior
 
 The following cases describe the intended behavior; this table is not a test report:
 
@@ -355,6 +355,32 @@ The following cases describe the intended behavior; this table is not a test rep
 | `read()` error                 | Return `NULL` and release allocated memory.               |
 | Different `BUFFER_SIZE` values | Maintain the expected behavior regardless of buffer size. |
 
+## Bonus
+
+The bonus implementation extends the mandatory part by supporting multiple file descriptors simultaneously.
+
+### Multiple File Descriptors
+
+Instead of using a single static buffer, the implementation uses a two-dimensional array:
+
+```c
+static char buffer[FOPEN_MAX][BUFFER_SIZE + 1];
+
+Each file descriptor has its own independent buffer, identified by its FD index.
+
+This allows the function to switch between different file descriptors without losing previously unread content.
+How It Works
+1. Validate the file descriptor: Check whether the FD is within the supported range.
+2. Access its buffer: Use buffer[fd] to retrieve the content previously stored for that file descriptor.
+3. Read independently: New content is read into the corresponding buffer without affecting other file descriptors.
+4. Preserve remaining content: After extracting a line, trim_buffer() keeps the unread content for the next call.
+Key Features
+- Supports multiple file descriptors simultaneously.
+- Maintains an independent static buffer for each FD.
+- Preserves unread content when switching between file descriptors.
+- Prevents content from different files from interfering with each other.
+- Maintains the same line-reading behavior as the mandatory implementation.
+```
 ## Resources
 
 ### Documentation
