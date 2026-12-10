@@ -23,6 +23,7 @@ size_t	ft_strlen(const char *s);
 void	trim_buffer(char *s);
 ssize_t	has_newline(char *s);
 char	*ft_strjoin(char *s1, char *s2);
+size_t	line_len(char *s);
 char	*get_next_line(int fd);
 
 #endif

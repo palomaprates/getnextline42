@@ -6,7 +6,7 @@
 /*   By: pprates <pprates@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:19:29 by pprates           #+#    #+#             */
-/*   Updated: 2026/12/07 16:58:35 by pprates          ###   ########.fr       */
+/*   Updated: 2026/12/10 15:05:19 by pprates          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@ char	*get_next_line(int fd)
 	ssize_t		read_bytes;
 	char		*line;
 
-	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
+	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
 	line = NULL;
 	if (*buffer)
@@ -36,8 +36,6 @@ char	*get_next_line(int fd)
 		if (read_bytes == 0)
 			break ;
 		line = ft_strjoin(line, buffer);
-		if (!line)
-			return (NULL);
 	}
 	trim_buffer(buffer);
 	return (line);

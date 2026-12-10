@@ -6,7 +6,7 @@
 /*   By: pprates <pprates@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 14:15:22 by pprates           #+#    #+#             */
-/*   Updated: 2026/12/07 16:57:14 by pprates          ###   ########.fr       */
+/*   Updated: 2026/12/10 15:04:50 by pprates          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,18 @@ size_t	ft_strlen(const char *s)
 	return (i);
 }
 
+size_t	line_len(char *s)
+{
+	size_t	i;
+
+	i = 0;
+	while (s[i] && s[i] != '\n')
+		i++;
+	if (s[i] == '\n')
+		i++;
+	return (i);
+}
+
 char	*ft_strjoin(char *s1, char *s2)
 {
 	char	*new;
@@ -30,13 +42,10 @@ char	*ft_strjoin(char *s1, char *s2)
 	size_t	j;
 
 	i = 0;
-	totalsize = ft_strlen(s1) + ft_strlen(s2);
+	totalsize = ft_strlen(s1) + line_len(s2);
 	new = malloc(sizeof(char) * (totalsize + 1));
 	if (!new)
-	{
-		free(s1);
 		return (NULL);
-	}
 	while (s1 && s1[i])
 	{
 		new[i] = s1[i];
